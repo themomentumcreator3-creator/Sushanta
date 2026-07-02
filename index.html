@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sushant Demo - Fixed</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #e0e0e0;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        header h1 { font-size: 1.2rem; color: #ffaa00; margin: 0; }
+        .privacy-badge { font-size: 0.7rem; background: #1c3d27; color: #00ff66; padding: 3px 8px; border-radius: 12px; }
+
+        /* Preview Workspace */
+        .workspace {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            background: #141414;
+            margin: 10px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Fixed Image Rendering style for 2GB RAM */
+        #previewImage {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: none;
+            transition: transform 0.1s ease;
+        }
+
+        .vignette-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            transition: box-shadow 0.1s;
+        }
+
+        .placeholder-text { color: #555; font-size: 0.9rem; }
+
+        /* Tabs System */
+        .tabs-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: #222; color: #ccc; border: none; padding: 8px 14px;
+            border-radius: 20px; font-size: 0.75rem; cursor: pointer; white-space: nowrap;
+        }
+
+        .tab-btn.active { background: #ffaa00; color: #000; font-weight: bold; }
+
+        /* Controls Slider Panel */
+        .panel-container {
+            width: 100%; max-width: 500px; background: #161616;
+            border-radius: 14px; padding: 15px; box-sizing: border-box;
+            height: 220px; overflow-y: auto;
+        }
+
+        .control-panel { display: none; }
+        .control-panel.active { display: block; }
+
+        .control-group { margin-bottom: 12px; }
+        .control-group label { display: flex; justify-content: space-between; font-size: 0.8rem; color: #aaa; margin-bottom: 4px; }
+        .control-group label span { color: #ffaa00; }
+
+        input[type="range"] { width: 100%; accent-color: #ffaa00; background: #333; height: 5px; outline: none; }
+
+        .grid-layout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .tool-btn { background: #262626; color: #fff; border: 1px solid #333; padding: 8px; border-radius: 6px; font-size: 0.75rem; }
+
+        /* Action Buttons */
+        .action-bar { display: flex; gap: 10px; width: 100%; max-width: 500px; margin-top: 10px; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 0.9rem; text-align: center; }
+        .btn-open { background: #333; color: white; cursor: pointer; }
+        .btn-reset { background: #442222; color: #ff6666; }
+        .btn-save { background: #ffaa00; color: black; }
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>sushant demo</h1>
+        <div class="privacy-badge">🔒 Local Device Safe</div>
+    </header>
+
+    <div class="workspace">
+        <div class="placeholder-text" id="placeholder">📁 नीचे Open बटन दबाकर फोटो चुनें</div>
+        <img id="previewImage" src="" alt="Sushant Demo Preview">
+        <div class="vignette-overlay" id="vignetteLayer"></div>
+    </div>
+
+    <!-- Tabs Scrollable -->
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab('tab-ai')">AI & Presets</button>
+        <button class="tab-btn" onclick="switchTab('tab-light')">Light</button>
+        <button class="tab-btn" onclick="switchTab('tab-color')">Color</button>
+        <button class="tab-btn" onclick="switchTab('tab-mix')">HSL Mix</button>
+        <button class="tab-btn" onclick="switchTab('tab-effects')">Effects</button>
+        <button class="tab-btn" onclick="switchTab('tab-detail')">Details</button>
+        <button class="tab-btn" onclick="switchTab('tab-geometry')">Crop & Lens</button>
+    </div>
+
+    <!-- Panels -->
+    <div class="panel-container">
+        <!-- AI Panel -->
+        <div id="tab-ai" class="control-panel active">
+            <div class="grid-layout">
+                <button class="tool-btn" onclick="applyAIAuto()">⚡ AI Auto</button>
+                <button class="tool-btn" onclick="applyQuickAction()">✨ Quick Clear</button>
+                <button class="tool-btn" onclick="applyPreset('cinematic')">🎬 Cinematic</button>
+                <button class="tool-btn" onclick="applyPreset('moody')">🌑 Moody Dark</button>
+                <button class="tool-btn" onclick="applyPreset('warm')">☀️ Warm Gold</button>
+                <button class="tool-btn" onclick="applyPreset('urban')">🏙️ Teal/Orange</button>
+                <button class="tool-btn" onclick="dummyTool('AI Masking Applied!')">🎭 AI Masking</button>
+                <button class="tool-btn" onclick="dummyTool('Select Object to Remove!')">🧽 Gen Remove</button>
+            </div>
+        </div>
+
+        <!-- Light Panel -->
+        <div id="tab-light" class="control-panel">
+            <div class="control-group"><label>Exposure <span id="v-brightness">100%</span></label><input type="range" id="brightness" min="0" max="200" value="100"></div>
+            <div class="control-group"><label>Contrast <span id="v-contrast">100%</span></label><input type="range" id="contrast" min="0" max="200" value="100"></div>
+            <div class="control-group"><label>Highlights/Whites <span id="v-highlights">100%</span></label><input type="range" id="highlights" min="50" max="150" value="100"></div>
+            <div class="control-group"><label>Shadows/Blacks <span id="v-shadows">100%</span></label><input type="range" id="shadows" min="50" max="150" value="100"></div>
+            <div class="control-group"><label>Tone Curve Effect <span id="v-curve">0%</span></label><input type="range" id="curve" min="-50" max="50" value="0"></div>
+        </div>
+
+        <!-- Color Panel -->
+        <div id="tab-color" class="control-panel">
+            <div class="control-group"><label>Temp (Warm/Cool) <span id="v-sepia">0%</span></label><input type="range" id="sepia" min="0" max="100" value="0"></div>
+            <div class="control-group"><label>Tint/Vibrance <span id="v-hue">0°</span></label><input type="range" id="hue" min="0" max="360" value="0"></div>
+            <div class="control-group"><label>Saturation <span id="v-saturation">100%</span></label><input type="range" id="saturation" min="0" max="200" value="100"></div>
+            <div class="control-group"><label>Color Grading <span id="v-grading">0°</span></label><input type="range" id="grading" min="0" max="360" value="0"></div>
+        </div>
+
+        <!-- HSL Mix -->
+        <div id="tab-mix" class="control-panel">
+            <div class="control-group"><label>🔴 Red/Orange (Skin) <span id="v-mixRed">100%</span></label><input type="range" id="mixRed" min="50" max="150" value="100"></div>
+            <div class="control-group"><label>🟢 Green Saturation <span id="v-mixGreen">100%</span></label><input type="range" id="mixGreen" min="0" max="200" value="100"></div>
+            <div class="control-group"><label>🔵 Blue Saturation <span id="v-mixBlue">100%</span></label><input type="range" id="mixBlue" min="0" max="200" value="100"></div>
+        </div>
+
+        <!-- Effects -->
+        <div id="tab-effects" class="control-panel">
+            <div class="control-group"><label>Texture & Clarity <span id="v-contrast2">100%</span></label><input type="range" id="contrast2" min="100" max="150" value="100"></div>
+            <div class="control-group"><label>Dehaze/Blur <span id="v-blur">0px</span></label><input type="range" id="blur" min="0" max="10" value="0"></div>
+            <div class="control-group"><label>Vignette <span id="v-vignette">0</span></label><input type="range" id="vignette" min="0" max="100" value="0"></div>
+            <div class="control-group"><label>Cinematic Grain <span id="v-grain">0%</span></label><input type="range" id="grain" min="0" max="20" value="0"></div>
+        </div>
+
+        <!-- Details -->
+        <div id="tab-detail" class="control-panel">
+            <div class="grid-layout">
+                <button class="tool-btn" onclick="dummyTool('Sharpening Enhanced!')">🔺 Sharpening</button>
+                <button class="tool-btn" onclick="dummyTool('Luminance Noise Reduced!')">✨ Noise Red.</button>
+                <button class="tool-btn" onclick="dummyTool('Color Noise Cleaned!')">🌈 Color Noise</button>
+            </div>
+        </div>
+
+        <!-- Geometry -->
+        <div id="tab-geometry" class="control-panel">
+            <div class="grid-layout">
+                <button class="tool-btn" onclick="rotateImg()">🔄 Rotate 90°</button>
+                <button class="tool-btn" onclick="flipImg()">↔️ Flip</button>
+                <button class="tool-btn" onclick="dummyTool('Lens Correction Active!')">🔍 Lens Fix</button>
+                <button class="tool-btn" onclick="dummyTool('Chromatic Aberration Fixed!')">🌈 Anti-Chroma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="action-bar">
+        <label for="fileInput" class="btn btn-open">📁 Open</label>
+        <input type="file" id="fileInput" accept="image/*">
+        <button class="btn btn-reset" onclick="resetAll()">Reset</button>
+        <button class="btn btn-save" onclick="exportPhoto()">Export</button>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const img = document.getElementById('previewImage');
+        const placeholder = document.getElementById('placeholder');
+        const sliders = document.querySelectorAll('input[type="range"]');
+        let rotation = 0;
+        let scaleX = 1;
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.control-panel').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(id).classList.add('active');
+        }
+
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    resetAll();
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 2GB RAM GPU Acceleration Filter System
+        function updateFilters() {
+            if (!img.src) return;
+
+            const b = document.getElementById('brightness').value;
+            const c = (parseInt(document.getElementById('contrast').value) * parseInt(document.getElementById('contrast2').value)) / 100;
+            const s = (parseInt(document.getElementById('saturation').value) * parseInt(document.getElementById('mixGreen').value) * parseInt(document.getElementById('mixBlue').value)) / 10000;
+            const sepia = document.getElementById('sepia').value;
+            const hue = document.getElementById('hue').value;
+            const blur = document.getElementById('blur').value;
+            const hGrad = document.getElementById('grading').value;
+
+            // Update Labels
+            document.getElementById('v-brightness').innerText = b + '%';
+            document.getElementById('v-contrast').innerText = Math.round(c) + '%';
+            document.getElementById('v-saturation').innerText = Math.round(s) + '%';
+            document.getElementById('v-sepia').innerText = sepia + '%';
+            document.getElementById('v-hue').innerText = hue + '°';
+            document.getElementById('v-blur').innerText = blur + 'px';
+
+            // Main CSS Filter Render
+            img.style.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sepia}%) hue-rotate(${hue}deg) blur(${blur}px) hue-rotate(${hGrad}deg)`;
+
+            // Vignette Real-time Layer
+            const vig = document.getElementById('vignette').value;
+            document.getElementById('vignetteLayer').style.boxShadow = `inset 0 0 ${vig}px rgba(0,0,0,${vig/100})`;
+        }
+
+        sliders.forEach(s => s.addEventListener('input', updateFilters));
+
+        function rotateImg() { rotation = (rotation + 90) % 360; applyTransforms(); }
+        function flipImg() { scaleX = scaleX === 1 ? -1 : 1; applyTransforms(); }
+        function applyTransforms() { img.style.transform = `rotate(${rotation}deg) scaleX(${scaleX})`; }
+
+        function applyAIAuto() {
+            document.getElementById('brightness').value = 110;
+            document.getElementById('contrast').value = 115;
+            document.getElementById('saturation').value = 120;
+            updateFilters();
+        }
+
+        function applyQuickAction() {
+            document.getElementById('contrast2').value = 125;
+            updateFilters();
+        }
+
+        function applyPreset(mode) {
+            resetAllSliders();
+            if(mode==='cinematic') { document.getElementById('grading').value = 200; document.getElementById('vignette').value = 50; }
+            if(mode==='moody') { document.getElementById('brightness').value = 85; document.getElementById('contrast').value = 130; }
+            if(mode==='warm') { document.getElementById('sepia').value = 40; }
+            if(mode==='urban') { document.getElementById('hue').value = 150; }
+            updateFilters();
+        }
+
+        function dummyTool(msg) { alert(msg + " (Optimized for 2GB RAM Mode)"); }
+
+        function resetAllSliders() {
+            document.getElementById('brightness').value = 100;
+            document.getElementById('contrast').value = 100;
+            document.getElementById('contrast2').value = 100;
+            document.getElementById('saturation').value = 100;
+            document.getElementById('mixRed').value = 100;
+            document.getElementById('mixGreen').value = 100;
+            document.getElementById('mixBlue').value = 100;
+            document.getElementById('sepia').value = 0;
+            document.getElementById('hue').value = 0;
+            document.getElementById('grading').value = 0;
+            document.getElementById('blur').value = 0;
+            document.getElementById('vignette').value = 0;
+        }
+
+        function resetAll() {
+            resetAllSliders();
+            rotation = 0; scaleX = 1;
+            applyTransforms();
+            updateFilters();
+        }
+
+        // Safe Crash-Proof Export (2GB RAM Guarded)
+        function exportPhoto() {
+            if (!img.src || img.style.display === 'none') { alert('पहले फोटो अपलोड करें!'); return; }
+            
+            const can = document.createElement('canvas');
+            const ctx = can.getContext('2d');
+            
+            // Safe rendering resolution 800px max (Prevents Browser Crash on Low RAM phones)
+            const maxRes = 800;
+            let w = img.naturalWidth;
+            let h = img.naturalHeight;
+            if (w > maxRes || h > maxRes) {
+                if (w > h) { h = Math.round((h * maxRes) / w); w = maxRes; }
+                else { w = Math.round((w * maxRes) / h); h = maxRes; }
+            }
+            
+            can.width = w; can.height = h;
+            ctx.filter = img.style.filter;
+            
+            ctx.translate(w/2, h/2);
+            ctx.rotate((rotation * Math.PI) / 180);
+            ctx.scale(scaleX, 1);
+            ctx.drawImage(img, -w/2, -h/2, w, h);
+            
+            const link = document.createElement('a');
+            link.download = 'sushant_demo_output.png';
+            link.href = can.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+</html>
